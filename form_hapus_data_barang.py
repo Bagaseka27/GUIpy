@@ -82,9 +82,7 @@ class Ui_MainWindow(object):
         MainWindow.setStatusBar(self.statusbar)
         self.pushButton.clicked.connect(self.CariData)
         self.pushButton_2.clicked.connect(self.DeleteData)
-        self.pushButton_3.clicked.connect(MainWindow.close)
  
-
         self.retranslateUi(MainWindow)
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
@@ -102,6 +100,7 @@ class Ui_MainWindow(object):
     def DeleteData(self):
         id = self.lineEdit.text()
         Barang.delete_data(id)
+
 
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate

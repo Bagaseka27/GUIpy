@@ -10,7 +10,6 @@ try:
     )
 except mysql.connector.Error as e:
     print("Koneksi DB gagal:", e)
-
     raise 
 
 class User:
@@ -25,7 +24,6 @@ class User:
         return row[0] if row else None
 
     def get_data_by_username(self, username):
-
         sql = "SELECT id, nama, password, level FROM user WHERE username = %s"
         self.cursor.execute(sql, (username,))
         row = self.cursor.fetchone()
@@ -53,8 +51,55 @@ class User:
         self.cursor.execute(sql, (username,))
         self.db.commit()
         print(self.cursor.rowcount, "User berhasil dihapus")
+    
     def tampilkan_data(self):
         sql = "SELECT * FROM user"
         self.cursor.execute(sql)
         return self.cursor.fetchall()
-
+    
+    # Fixed: Added missing methods that were called in form_hapus_data_user.py
+    @staticmethod
+    def cari_user(username):
+        """Method untuk mencari user berdasarkan username"""
+        sql = "SELECT nama, username, password, level FROM user WHERE username = %s"
+        mycursor = mydb.cursor()
+        mycursor.execute(sql, (username,))
+        row = mycursor.fetchone()
+        if row:
+            return {
+                'nama': row[0],
+                'username': row[1],
+                'password': row[2],
+                'level': row[3]
+            }
+        return None
+    
+    @staticmethod
+    def hapus_user(username):
+        """Method untuk menghapus user berdasarkan username"""
+        try:
+            sql = "DELETE FROM user WHERE username = %s"
+            mycursor = mydb.cursor()
+            mycursor.execute(sql, (username,))
+            mydb.commit()
+            return mycursor.rowcount > 0
+        except Exception as e:
+            print(f"Error menghapus user: {e}")
+            return False
+    
+    @staticmethod
+    def get_all_data():
+        """Method untuk mengambil semua data user"""
+        sql = "SELECT nama, username, level FROM user"
+        mycursor = mydb.cursor()
+        mycursor.execute(sql)
+        return mycursor.fetchall()
+    
+    @staticmethod
+    def search_data(keyword):
+        """Method untuk mencari user berdasarkan keyword"""
+        sql = "SELECT nama, username, level FROM user WHERE nama LIKE %s OR username LIKE %s"
+        val = (f"%{keyword}%", f"%{keyword}%")
+        mycursor = mydb.cursor()
+        mycursor.execute(sql, val)
+        return mycursor.fetchall()

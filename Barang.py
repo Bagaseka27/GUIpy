@@ -32,7 +32,8 @@ class Barang:
         self.db.commit()
         print(f"Barang '{self.nama}' berhasil diperbarui.")
 
-    def delete_data(id):
+    @staticmethod
+    def delete_data(id):  # Fixed: Added @staticmethod decorator
         sql = "DELETE FROM barang2 WHERE id=%s"
         mycursor = mydb.cursor()
         mycursor.execute(sql, (id,))
@@ -46,10 +47,26 @@ class Barang:
         for row in self.cursor.fetchall():
             print(f"ID: {row[0]}, Nama: {row[1]}, Stok: {row[2]}, Harga: {row[3]}, Kategori: {row[4]}")
         
-    def select_data_by_id(id):
+    @staticmethod
+    def select_data_by_id(id):  # Fixed: Added @staticmethod decorator
         sql = "SELECT id, nama, stok, harga, kategori FROM barang2 WHERE id=%s"
-        val = (id)
+        val = (id,)  # Fixed: Added comma to make it a tuple
         mycursor = mydb.cursor()
         mycursor.execute(sql, val)
-        myresult= mycursor.fetchone()
+        myresult = mycursor.fetchone()
         return myresult
+    
+    @staticmethod
+    def get_all_data():  # New method for displaying all data
+        sql = "SELECT id, nama, stok, harga, kategori FROM barang2"
+        mycursor = mydb.cursor()
+        mycursor.execute(sql)
+        return mycursor.fetchall()
+    
+    @staticmethod
+    def search_data(keyword):  # New method for search functionality
+        sql = "SELECT id, nama, stok, harga, kategori FROM barang2 WHERE nama LIKE %s OR id LIKE %s"
+        val = (f"%{keyword}%", f"%{keyword}%")
+        mycursor = mydb.cursor()
+        mycursor.execute(sql, val)
+        return mycursor.fetchall()
